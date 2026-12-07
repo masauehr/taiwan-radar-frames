@@ -85,7 +85,7 @@
 | GitHub Actions | `update-frames` ワークフローが、最新画像と観測を取得・変換して保存する。1回の実行は約20〜40秒 | 公開リポジトリは無料。**公開リポジトリは、60日間リポジトリの活動がないと、スケジュール実行が自動停止されることがある** |
 | GitHub Pages（`data` ブランチ） | 保存したファイルを静的配信。毎回**履歴を残さず1コミットで置き換え**（force push）るので、リポジトリが肥大化しない | 帯域・容量に目安の上限がある（個人利用の範囲では問題なし） |
 | cron-job.org（無料） | **5分ごと**に GitHub API で `workflow_dispatch` を呼んで、ワークフローを起動する | 無料。連続失敗でジョブが自動停止されることがある |
-| GitHub トークン（Fine-grained） | cron-job.orgが使う。**Actions: Read and write のみ・`taiwan-radar-frames` 1つだけ**。期限 **2026-12-08 00:15 UTC** | 期限前に更新が必要 |
+| GitHub トークン（Fine-grained） | cron-job.orgが使う。**Actions: Read and write のみ・`taiwan-radar-frames` 1つだけ**。期限 **2027-03-07 05:53 UTC** | 期限前に更新が必要 |
 | Slack DM通知（Macのlaunchd＋OpenClaw） | トークン期限の14/7/3/2/1日前と、期限切れ後は毎日、Slack DMで知らせる。さらに `update-frames` の失敗と、成功が30分以上ない停止も15分おきに調べて知らせる（Bluesky自動投稿と同じ方式） | Macが起動し、OpenClaw Gatewayが動いているときだけ届く |
 | OpenStreetMap | 背景地図のタイル（キー不要） | 大量アクセスには不向き。出典表示が必要 |
 | unpkg | Leaflet 1.9.4 の読み込み | — |
@@ -111,7 +111,7 @@
 ### 3-5. 蓄積の限界・運用上の注意
 - cron-job.orgやGitHub Actionsの遅延で、コマが欠けることがある。アプリは、時刻の最も近いコマを選び、**差が15分を超えるときは非表示**にする。
 - 配信が止まると、アプリは古いまま残る。画面の「観測から◯分前」で気づける。
-- トークンの期限（2026-12-08）を過ぎると、cron-job.orgの起動が401で失敗して、配信が止まる。更新手順と通知の設定は [CRON_JOB_ORG.md](CRON_JOB_ORG.md)。更新後は `~/.config/taiwan_radar_frames/token_expiry` の書き換えも必要。
+- トークンの期限（2027-03-07）を過ぎると、cron-job.orgの起動が401で失敗して、配信が止まる。更新手順と通知の設定は [CRON_JOB_ORG.md](CRON_JOB_ORG.md)。更新後は `~/.config/taiwan_radar_frames/token_expiry` の書き換えも必要。
 - 気象署のAPIキー（授權碼）は、`mobile_app/.env` の `CWA_API_KEY` と、GitHub の secret にだけある。**アプリ・公開物・チャットには含めない**。公開ビルドにキーが混入していないことは、確認済み（0件）。
 - 画像を長期間蓄積する場合は、公開リポジトリの容量と、元データの提供者への負荷を考える。
 
@@ -158,7 +158,7 @@
 | アプリを見たとき | 「観測から◯分前」が、おおむね15〜30分以内か。大きい場合は、配信が止まっている |
 | 配信が止まったとき | `gh run list --repo masauehr/taiwan-radar-frames` で実行履歴を見る。cron-job.org（ジョブ・通知）を確認。手動で最新に戻す: `gh workflow run update.yml --repo masauehr/taiwan-radar-frames -f backfill_hours=3` |
 | 月1回 | GitHub Actions が動いているか（60日ルール）。cron-job.orgのジョブが有効か |
-| **2026-12-01ごろまで** | **GitHubトークンの更新**（期限 2026-12-08 00:15 UTC）。更新後に `token_expiry` を書き換える |
+| **2027-02-28ごろまで** | **GitHubトークンの更新**（期限 2027-03-07 05:53 UTC。前回は2026-12-07に更新）。更新後に `token_expiry` を書き換える |
 | 気象署の会員 | 1年間ログイン・ダウンロードがないとキーが削除される。配信のジョブがキーを使っているので通常は問題なし |
 
 ## 6. 関連ドキュメント

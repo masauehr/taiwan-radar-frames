@@ -47,7 +47,7 @@ GitHub Pages が更新され、アプリ（mobile_app / taiwan_weather_viewer）
 - **時刻の基準**: 5分ごとなので時刻のずれは影響しない。時刻を指定する設定にする場合は、cron-job.org の画面は日本時間が既定である点に注意。
 
 ### 0-4. 気をつけること
-- **トークンに期限がある**（このリポジトリは **2026-12-08 00:15 UTC**）。切れると 401 で起動に失敗し、配信が止まる。期限の14日前から Slack DM で通知する（10節）。
+- **トークンに期限がある**（このリポジトリは **2027-03-07 05:53 UTC**）。切れると 401 で起動に失敗し、配信が止まる。期限の14日前から Slack DM で通知する（10節）。
 - 外部サービスに**トークンを預ける**ことになる。権限を最小（このリポジトリのActionsだけ）・期限付きにして、リスクを抑えている。トークンの値は、チャットやファイル、リポジトリに**書かない**。
 - cron-job.org のジョブは、**失敗が続くと自動で無効化**されることがある。止まっていないかを確認する。`update-frames` の失敗や、成功が30分以上ない停止は、Slack DM で通知する（11節）。
 - 無料プランには、実行間隔や回数などの制限がある（詳細は cron-job.org の公式ページで確認）。現在の5分ごと（1日288回）は範囲内で動いている。
@@ -80,7 +80,7 @@ GitHub → 右上のアイコン → **Settings** → 左下の **Developer sett
 | 項目 | 設定 |
 |------|------|
 | Token name | `taiwan-radar-frames-dispatch` |
-| Expiration | 90日を指定（実際の期限は **2026-12-08 00:15 UTC**。cron-job.orgのテスト応答ヘッダーの `github-authentication-token-expiration` で確認した） |
+| Expiration | 90日を指定（実際の期限は、初回が 2026-12-08 00:15 UTC、2026-12-07の更新後は **2027-03-07 05:53 UTC**。cron-job.orgのテスト応答ヘッダーの `github-authentication-token-expiration` で確認した） |
 | Resource owner | `masauehr` |
 | Repository access | **Only select repositories** → `taiwan-radar-frames` だけ |
 | Repository permissions | **Actions: Read and write**（Metadata は自動で Read-only）。ほかは変更しない |
@@ -161,9 +161,9 @@ gh api "repos/masauehr/taiwan-radar-frames/contents/frames?ref=data" --jq '[.[].
 | 204 だが実行が増えない | GitHubのActionsが停止していないか、`update.yml` が `main` にあるかを確認 |
 | ジョブが自動で無効になった | 連続失敗でcron-job.orgが停止した可能性。原因を直してからジョブを再度有効化 |
 
-## 7. トークンの更新（期限: 2026-12-08 00:15 UTC ＝ 日本時間 2026-12-08 09:15）
+## 7. トークンの更新（期限: 2027-03-07 05:53 UTC ＝ 日本時間 2027-03-07 14:53。2026-12-07に更新済み）
 
-期限が切れると、cron-job.orgからの起動が401で失敗し、配信が止まる。**期限の1週間前（12月1日ごろ）までに更新する。** 期限の14日前から、Slack DMで通知が届く（10節）。
+期限が切れると、cron-job.orgからの起動が401で失敗し、配信が止まる。**期限の1週間前（次回は2027年2月28日ごろ）までに更新する。** 期限の14日前から、Slack DMで通知が届く（10節）。
 
 1. GitHubで、手順Aと同じ設定で新しいトークンを作る（または既存のトークンを Regenerate）。
 2. cron-job.org のジョブの ADVANCED → Headers → `Authorization` の Value を `Bearer <新トークン>` に更新して保存。
@@ -208,7 +208,7 @@ gh api "repos/masauehr/taiwan-radar-frames/contents/frames?ref=data" --jq '[.[].
 
 ```bash
 mkdir -p ~/.config/taiwan_radar_frames
-echo '2026-12-08T00:15:02Z' > ~/.config/taiwan_radar_frames/token_expiry
+echo '2027-03-07T05:53:30Z' > ~/.config/taiwan_radar_frames/token_expiry
 cp ~/.config/bsky/slack_to ~/.config/taiwan_radar_frames/slack_to        # 中身は表示しない
 chmod 600 ~/.config/taiwan_radar_frames/slack_to
 cp ~/projects/taiwan_radar_frames/ops/com.user.taiwan_radar_token_notify.plist ~/Library/LaunchAgents/
