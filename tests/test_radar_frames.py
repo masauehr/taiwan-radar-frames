@@ -112,5 +112,38 @@ class TestHttp(unittest.TestCase):
         self.fail("例外が出なかった")
 
 
+class TestFetchRadarMeta(unittest.TestCase):
+    BODY = json.dumps({"cwaopendata": {"dataset": {"DateTime": "2026-12-15T08:10:00+08:00"}}}).encode()
+
+    def setUp(self):
+        self._orig = rf.http_get
+        self.urls = []
+
+    def tearDown(self):
+        rf.http_get = self._orig
+
+    def fake(self, s3):
+        def get(url, **k):
+            self.urls.append(url)
+            if url == rf.RADAR_META_URL:
+                if s3 is None:
+                    raise rf.ApiError("URLError")
+                return s3
+            return self.BODY
+        rf.http_get = get
+
+    def test_s3_only_when_ok(self):
+        self.fake(self.BODY)
+        self.assertEqual(rf.fetch_radar_meta("dummy")["DateTime"], "2026-12-15T08:10:00+08:00")
+        self.assertEqual(self.urls, [rf.RADAR_META_URL])
+
+    def test_falls_back_to_api(self):
+        for s3 in (None, b"<html>", b"{}"):
+            self.urls = []
+            self.fake(s3)
+            self.assertIn("DateTime", rf.fetch_radar_meta("dummy"))
+            self.assertEqual(len(self.urls), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

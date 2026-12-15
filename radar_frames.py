@@ -3,7 +3,7 @@
 
 サブコマンド:
   latest   最新の画像（O-A0058-001・キー不要のPNG）を透過処理して保存する。
-           観測時刻だけ、公式JSON（キー必要）の DateTime から正確に取る。
+           観測時刻は公開S3のJSON（キー不要）の DateTime から正確に取る（失敗時だけ公式API）。
            あわせて地上観測（O-A0003-001・キー不要・363局）を10分ごとのスナップショットとして保存する。
   backfill 過去の格子データ（O-A0059-001）から直近N時間分を画像にして穴埋めする。
 
@@ -31,6 +31,9 @@ import numpy as np
 from PIL import Image
 
 API = "https://opendata.cwa.gov.tw"
+
+# O-A0058-001 のメタ情報（観測時刻と画像URL）。公開S3はキー不要で、公式APIより接続が安定している
+RADAR_META_URL = "https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Observation/O-A0058-001.json"
 
 # 出力フレームの範囲（格子データ O-A0059-001 と同じ。緯度18.0〜29.0 / 経度115.0〜126.5）
 SOUTH, NORTH, WEST, EAST = 18.0, 29.0, 115.0, 126.5
@@ -352,6 +355,18 @@ def set_output(changed):
 
 
 # ── コマンド ──
+def fetch_radar_meta(key):
+    """O-A0058-001 の dataset を返す。公開S3が使えないときだけ公式APIに切り替える"""
+    try:
+        raw = http_get(RADAR_META_URL, timeout=30)
+        return json.loads(raw)["cwaopendata"]["dataset"]
+    except (ApiError, ValueError, KeyError, TypeError) as e:
+        print("公開S3のメタ情報の取得に失敗（APIに切替）:", type(e).__name__, e, file=sys.stderr)
+    # 公式APIは接続できないときに長く待たされるため、1回だけ短く試す
+    url = "%s/fileapi/v1/opendataapi/O-A0058-001?Authorization=%s&format=JSON" % (API, key)
+    return json.loads(http_get(url, tries=1, timeout=30))["cwaopendata"]["dataset"]
+
+
 def cmd_latest(args):
     key = get_key()
     ensure_out(args.out)
@@ -363,8 +378,7 @@ def cmd_latest(args):
 
     # レーダー（失敗しても観測の取得は続ける）
     try:
-        meta = json.loads(http_get("%s/fileapi/v1/opendataapi/O-A0058-001?Authorization=%s&format=JSON" % (API, key)))
-        ds = meta["cwaopendata"]["dataset"]
+        ds = fetch_radar_meta(key)
         dt = parse_dt(ds["DateTime"])
         name = "frames/%s.png" % frame_id(dt)
         if any(f["file"] == name for f in frames):

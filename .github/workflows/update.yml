@@ -56,7 +56,8 @@ jobs:
         run: python radar_frames.py latest --out data
 
       - name: 公開（履歴を残さず1コミットで data ブランチを置き換える）
-        if: ${{ steps.latest.outputs.changed == 'true' || (github.event_name == 'workflow_dispatch' && inputs.backfill_hours != '0') }}
+        # レーダーの取得に失敗しても、取れた観測は公開する（穴埋めの公開は全手順が成功したときだけ）
+        if: ${{ (!cancelled() && steps.latest.outputs.changed == 'true') || (success() && github.event_name == 'workflow_dispatch' && inputs.backfill_hours != '0') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
